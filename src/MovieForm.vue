@@ -4,7 +4,14 @@ import { ref } from "vue";
 const props = defineProps({modelValue: Object})
 const emit = defineEmits(['submit', 'cancel'])
 
-const localForm = ref({...props.modelValue})
+const localForm = ref({
+  name: "",
+  description: "",
+  image: "",
+  inTheaters: false,
+  ...props.modelValue,
+  genres: props.modelValue?.genres ? [...props.modelValue.genres] : []
+})
 
 const genres = [
   { text: "Drama", value: "Drama" },
@@ -38,7 +45,7 @@ function validate() {
   for (const [field, rule] of Object.entries(validations)) {
     const validation = validationRules(rule);
     if (validation) {
-      if (validation.test(localForm[field] || "")) {
+      if (validation.test(localForm.value[field] || "")) {
         errors.value[field] = `${field} is ${rule}`;
         valid = false;
       }
@@ -57,7 +64,6 @@ function clearErrors() {
 }
 
 function handleSubmit() {
-  console.log('handleSubmit called')
   if (validate()) {
     emit('submit', { ...localForm.value })
   }
@@ -68,7 +74,7 @@ function handleSubmit() {
 <template>
   <div class="modal-wrapper">
       <div class="modal-wrapper-inner">
-      <form @submit.prevent="saveMovie">
+      <form @submit.prevent="handleSubmit">
         <input type="hidden" name="id" v-model="localForm.id" />
         <div class="movie-form-input-wrapper">
           <label for="name">Name</label>
@@ -136,7 +142,7 @@ function handleSubmit() {
           </span>
         </div>
         <div class="movie-form-actions-wrapper">
-          <button type="button" class="button" @click="hideForm">
+          <button type="button" class="button" @click="$emit('cancel')">
             Cancel
           </button>
 

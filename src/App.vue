@@ -1,6 +1,6 @@
 <script setup>
 import MovieItem from "@/MovieItem.vue";
-import { computed, reactive, ref } from "vue";
+import { computed, ref } from "vue";
 import MovieForm from "./MovieForm.vue";
 
 const movies = ref([
@@ -52,27 +52,15 @@ function removeMovie(id) {
   movies.value = movies.value.filter((movie) => movie.id !== id);
 }
 
-function handleEditReques(id) {
+function handleEditRequest(id) {
   const movie = movies.value.find((movie) => movie.id === id);
 
-  movieToEdit.id = movie.id;
-  movieToEdit.name = movie.name;
-  movieToEdit.description = movie.description;
-  movieToEdit.image = movie.image;
-  movieToEdit.inTheaters = movie.inTheaters;
-  movieToEdit.genres = movie.genres;
+  movieToEdit.value = { ...movie }
 
   showForm();
 }
 
-const movieToEdit = reactive({
-  id: null,
-  name: null,
-  description: null,
-  image: null,
-  inTheaters: false,
-  genres: [],
-});
+const movieToEdit = ref(null);
 
 function handleFormSubmit(formData) {
   if (formData.id) {
@@ -110,27 +98,18 @@ function addMovie(formData) {
     name: formData.name,
     description: formData.description,
     image: formData.image,
-    genres: movieToEdit.genres,
-    inTheaters: movieToEdit.inTheaters,
+    genres: formData.genres,
+    inTheaters: formData.inTheaters,
     rating: null,
   };
   movies.value.push(movie);
   hideForm();
 }
 
-function cleanMovieToEditRef() {
-  movieToEdit.id = null;
-  movieToEdit.name = null;
-  movieToEdit.description = null;
-  movieToEdit.image = null;
-  movieToEdit.genres = null;
-  movieToEdit.inTheaters = false;
-}
-
 const showMovieForm = ref(false);
 function hideForm() {
   showMovieForm.value = false;
-  cleanMovieToEditRef();
+  movieToEdit.value = null;
 }
 
 function showForm() {
@@ -197,7 +176,7 @@ function removeRatings() {
         v-for="movie in movies"
         :key="movie.id"
         :movie="movie"
-        @edit="handleEditReques"
+        @edit="handleEditRequest"
         @remove="removeMovie"
         @update:rating="updateRating"
       />
