@@ -6,12 +6,12 @@ const emit = defineEmits(['submit', 'cancel'])
 
 const localForm = ref({...props.modelValue})
 
-const genres = ref([
+const genres = [
   { text: "Drama", value: "Drama" },
   { text: "Crime", value: "Crime" },
   { text: "Action", value: "Action" },
   { text: "Comedy", value: "Comedy" },
-]);
+];
 
 const errors = ref({
   name: null,
@@ -21,10 +21,10 @@ const errors = ref({
   genres: null,
 });
 
-const validations = ref({
+const validations = {
   name: "required",
   genres: "required",
-});
+};
 
 const validationRules = (rule) => {
   if (rule === "required") return /^ *$/;
@@ -38,8 +38,8 @@ function validate() {
   for (const [field, rule] of Object.entries(validations)) {
     const validation = validationRules(rule);
     if (validation) {
-      if (validation.test(form[field] || "")) {
-        errors[field] = `${field} is ${rule}`;
+      if (validation.test(localForm[field] || "")) {
+        errors.value[field] = `${field} is ${rule}`;
         valid = false;
       }
     }
@@ -49,17 +49,20 @@ function validate() {
 }
 
 function clearErrors() {
-  errors.name = null;
-  errors.description = null;
-  errors.image = null;
-  errors.genres = null;
-  errors.inTheaters = null;
+  errors.value.name = null;
+  errors.value.description = null;
+  errors.value.image = null;
+  errors.value.genres = null;
+  errors.value.inTheaters = null;
 }
 
 function handleSubmit() {
   console.log('handleSubmit called')
-  emit('submit', { ...localForm.value })
+  if (validate()) {
+    emit('submit', { ...localForm.value })
+  }
 }
+
 </script>
 
 <template>

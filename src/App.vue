@@ -52,7 +52,7 @@ function removeMovie(id) {
   movies.value = movies.value.filter((movie) => movie.id !== id);
 }
 
-function editMovie(id) {
+function handleEditReques(id) {
   const movie = movies.value.find((movie) => movie.id === id);
 
   movieToEdit.id = movie.id;
@@ -65,7 +65,6 @@ function editMovie(id) {
   showForm();
 }
 
-
 const movieToEdit = reactive({
   id: null,
   name: null,
@@ -77,20 +76,20 @@ const movieToEdit = reactive({
 
 function handleFormSubmit(formData) {
   if (formData.id) {
-    updateMovie();
+    updateMovie(formData);
   } else {
     addMovie(formData);
   }
 }
 
-function updateMovie() {
+function updateMovie(formData) {
     const movie = {
-      id: movieToEdit.id,
-      name: movieToEdit.name,
-      description: movieToEdit.description,
-      image: movieToEdit.image,
-      genres: movieToEdit.genres,
-      inTheaters: movieToEdit.inTheaters,
+      id: formData.id,
+      name: formData.name,
+      description: formData.description,
+      image: formData.image,
+      genres: formData.genres,
+      inTheaters: formData.inTheaters,
       rating: null,
     };
 
@@ -119,7 +118,8 @@ function addMovie(formData) {
   hideForm();
 }
 
-function cleanUpForm() {
+function cleanMovieToEditRef() {
+  movieToEdit.id = null;
   movieToEdit.name = null;
   movieToEdit.description = null;
   movieToEdit.image = null;
@@ -130,7 +130,7 @@ function cleanUpForm() {
 const showMovieForm = ref(false);
 function hideForm() {
   showMovieForm.value = false;
-  cleanUpForm();
+  cleanMovieToEditRef();
 }
 
 function showForm() {
@@ -197,7 +197,7 @@ function removeRatings() {
         v-for="movie in movies"
         :key="movie.id"
         :movie="movie"
-        @edit="editMovie"
+        @edit="handleEditReques"
         @remove="removeMovie"
         @update:rating="updateRating"
       />
